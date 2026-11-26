@@ -1,0 +1,3 @@
+AltUI 2.12.0
+synced 2026-11-06
+files: bodyscale_groups.py pak11_extract.py pakio.py savegame_gvas.py uasset_pkg.py uasset_props.py

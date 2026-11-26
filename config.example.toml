@@ -1,0 +1,28 @@
+# Copy to config.toml and enter your paths. Relative paths count from this file's folder; ~ and $VARIABLES work.
+# Write Windows paths with forward slashes in double quotes: "C:/Games/No Man's Sky". (With backslashes each one
+# has to be doubled inside double quotes; single-quoted TOML strings cannot hold the apostrophe of "No Man's Sky".)
+
+[nms]
+# The game's folder: the one that contains Binaries and GAMEDATA.
+game_dir = "C:/Program Files (x86)/Steam/steamapps/common/No Man's Sky"
+# MBINCompiler of the release that belongs to your game version (github.com/monkeyman192/MBINCompiler).
+mbincompiler = "tools/MBINCompiler.exe"
+
+[tka]
+# The Killing Antidote's folder (the one that contains TheKillingAntidote/Content). Default: found through Steam.
+# game_dir = "D:/SteamLibrary/steamapps/common/TheKillingAntidote"
+# The looks AltUI saved. Default: AltUI_Looks.sav in the game's SaveGames folder.
+# looks_sav = "$LOCALAPPDATA/TheKillingAntidote/Saved/SaveGames/AltUI_Looks.sav"
+
+[tools]
+# Blender 5.0 or newer: a path, or the name of the program if it is on PATH.
+blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+
+[build]
+# Everything the process writes goes here (several GB with the backups). Never share this folder: it holds
+# extracted game files and the look's meshes and textures.
+dir = "build"
+
+[tune]
+# Brightness of the hair in NMS (1.4 was calibrated on one look; raise for brighter hair).
+# hair_gain = 1.4

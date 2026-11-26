@@ -1,0 +1,21 @@
+[package]
+name = "tkaoodle"
+version = "1.0.0"
+edition = "2021"
+description = "Oodle decoding: a C entry point around oozextract (pure Rust), loaded through ctypes"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+oozextract = "=0.5.7"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true

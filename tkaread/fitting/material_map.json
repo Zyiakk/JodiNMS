@@ -1,0 +1,13 @@
+{"known": ["ShaderClothes", "ShaderClothesDetail", "ShaderClothesDetailHueShift", "M_FabricMaster", "MasterFabric",
+           "MasterFabricNORGB", "SeeThroughMaskedDamage2_mat", "M_XRController", "ShaderEmissive", "ShaderGold",
+           "ShaderSilver"],
+ "base_tex": ["MainTex", "Diffuse Map", "BaseTexture", "Diffuse_with_Alpha", "Diffuse", "BaseColor", "Base Color", "Albedo"],
+ "base_color": ["MainColor", "ColorParam", "Tint", "BaseColor", "Base Color", "Color"],
+ "normal_tex": ["NormalTex", "Normal Map", "NormalTexture", "Normalmap", "Normal"],
+ "rough_tex": ["Roughness Map"],
+ "roughness": ["Roughness"],
+ "metallic": ["Metallic", "Metalness"],
+ "opacity_tex": ["Opacity Map"],
+ "tiling": ["UVTiling", "TexMain_U", "TexMain_V", "TexNormal_U", "TexNormal_V"],
+ "off_when_zero": ["MainTexDesaturation"],
+ "patterns": {"base_tex": "(?i)(_d|_diffuse|_basecolor|_albedo|_bc|_col)$", "normal_tex": "(?i)(_n|_nrm|_normal)$"}}

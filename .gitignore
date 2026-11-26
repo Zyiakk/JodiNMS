@@ -1,0 +1,9 @@
+# Never version what is built or belongs to others (Jodi's meshes and textures belong to TKA and its mods, the
+# extracted game files to Hello Games), nor the local paths.
+/build/
+/config.toml
+/config.sh
+__pycache__/
+*.blend1
+/.idea/
+/versions/*/videos/

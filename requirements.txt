@@ -1,0 +1,9 @@
+# Python 3.12 or newer. The versions are the ones the process was made with; newer ones should do, the textures
+# may then differ in compression noise.
+numpy>=2.0
+Pillow==12.0.0
+etcpak==0.9.15
+zstandard>=0.23
+# for the bundled reader library tkaread (pak index, texture decoding)
+pycryptodomex>=3.20
+texture2ddecoder>=1.0.6
