@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New setting `[tune] jets = [side, back, height]`: where the jetpack flames start, for a look whose backpack has
+  its nozzles elsewhere than the game's backpacks. See `config.example.toml` and "Jetpack flames" in
+  `docs/how-it-works.md`. Seen in the game with one look.
+- An 8192 px texture whose largest level lies in a `.uptnl` the mod does not ship is read from its next level
+  (it was unreadable, and the make-up bake stopped with a traceback on such a skin).
+
 ## 0.1.0
 
 First public version.

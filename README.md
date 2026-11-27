@@ -144,6 +144,8 @@ Tuned on few looks, so expect work here:
 - **Her height** follows from her shoes, because her soles must reach the ground: about 1.95 m in high heels,
   about 2.09 m barefoot.
 - **Hair brightness**: `[tune] hair_gain` in the config, calibrated on one hairstyle.
+- **Jetpack flames** start where the backpack chosen in No Man's Sky has its nozzles, about hip height behind
+  her. For a look with a backpack of its own, `[tune] jets` in the config puts them at its nozzles.
 - **Skin under clothes** is removed where clothes lie within 3 cm (`COVER` in `scripts/export_mesh.py`). Loose
   clothes far from the body leave the skin, tight ones can still show it in strong poses.
 

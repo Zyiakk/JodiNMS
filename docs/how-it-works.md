@@ -103,6 +103,20 @@ Per entry of the player's stream file the first three indices are set to 0, and 
 meshes share a name and hash **(files)**. The geometry MBIN is patched in place because MBINCompiler reorders it;
 the scene and the descriptor go through MXML and come back byte-identical apart from the changes.
 
+### Jetpack flames (`[tune] jets`)
+
+The flames do not hang on the jet joints of the skeleton. The game starts them at the scene's LOCATOR nodes whose
+names begin with `JETFX_L`, `JETFX_R` or `JETFX_M` (the prefixes are listed in
+`metadata/gamestate/playerdata/thrustercustomisationdata.mbin`); each backpack group of the player scene has its
+own, at the nozzles of that backpack. Moving the joint `player01_jets_AuxSHJnt` in the scene, the bind matrices
+and all animations left the flames where they were; moving the locators moved them **(game)**.
+
+With `jets = [side, back, height]` (cm, in Jodi's own space as she stands in the look: on the floor, `back`
+behind her middle) `build_mod.py` sets all ten locators of the player scene to that place, so it does not depend
+on the backpack chosen in the game. Rotation and scale of the locators stay: the flames point down and about 19
+degrees backwards, and the "cape" backpack keeps its small flames. Backpacks that are scenes of their own keep
+their places. The fit writes `fit.json` (scale and shift from the look to the fitted figure) for the conversion.
+
 ## Bones
 
 The fit does not stretch Jodi onto the game's proportions (the NMS figure has a short trunk and wide shoulders);
@@ -224,5 +238,6 @@ one of them with another look or a later game version.
 | A shoe or glove dark or see-through from outside | the piece is turned inside out in TKA, which draws clothes two-sided | the flip in `export_mesh.py` (`EXPORT flipped`) |
 | Skin through clothes when she moves | skin under the piece was kept | `COVER` in `export_mesh.py` |
 | Hair too dark or too bright | TKA's hair shading is brighter than its texture | `[tune] hair_gain` |
+| Jetpack flames beside the look's own backpack | they start at the game's backpack nozzles | `[tune] jets` |
 | Mouth open | expressions add up | `face_weights` in `tka_look.py` |
 | A piece plain grey | its material is not understood | `TEX NOTE`, `tka_textures.py` |

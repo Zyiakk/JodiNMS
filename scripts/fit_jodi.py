@@ -14,6 +14,7 @@ Axes: NMS (Y up, face -Z) -> Blender (Z up, face -Y like Jodi) by (x, y, z) -> (
 mirroring). This puts the NMS "l_" bones on Jodi's right side; bones are mapped by where they are.
 """
 import json
+import os
 import sys
 
 import bpy
@@ -140,6 +141,11 @@ def main():
     if PROPORTIONS:
         skel = jodi_proportions(skel, arm)
         json.dump(skel, open(PROPORTIONS, 'w'), indent=1)
+        # where a point of the look (Blender, metres) lands in the fit: scale * p + offset. The pelvis goes onto the
+        # NMS root; the spine keeps Jodi's own directions, so this holds for her whole trunk (build_mod.py: jets).
+        root = (N2B @ Matrix(next(j for j in skel if j['name'] == 'player01_ROOTSHJnt')['bind'])).to_translation()
+        json.dump(dict(scale=s, offset=list(root - s * rest['pelvis'][0])),
+                  open(os.path.join(os.path.dirname(PROPORTIONS), 'fit.json'), 'w'))
     nms, pos = nms_armature(skel)
     bpy.context.view_layer.objects.active = arm
 

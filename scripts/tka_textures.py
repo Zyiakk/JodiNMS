@@ -57,8 +57,11 @@ class Textures:
         got = self.src.package(asset)
         if got:
             try:
-                tex = texture2d.parse(got[0], got[1], got[2])
-                k = next((i for i, m in enumerate(tex.mips) if max(m.w, m.h) <= MAX), 0)
+                # An 8192 px texture keeps its largest level in a .uptnl, which mods often leave out (the game then
+                # shows the next level). That level is above MAX anyway: read it as empty and take one with data.
+                tex = texture2d.parse(got[0], got[1], got[2], b'')
+                k = next((i for i, m in enumerate(tex.mips) if max(m.w, m.h) <= MAX and m.data),
+                         next((i for i, m in enumerate(tex.mips) if m.data), 0))
                 m = tex.mips[k]
                 im = texdecode.faces(tex.fmt, m.w, m.h, m.data, tex.faces)
                 ax = str(tex.props.get('AddressX', 'TA_Wrap')); ay = str(tex.props.get('AddressY', 'TA_Wrap'))
@@ -346,7 +349,11 @@ def main():
         T = makeup_target(g, tx, app, mk_colors, size, vals.get('makeup_clear') or [0, 0, 0, 1],
                           gamevalues.get(vals, 'makeup_scale'))
         Image.fromarray((T * 255).round().astype(np.uint8), 'RGBA').save(os.path.join(TEX, 'makeup_target.png'))
-        base = tx.image(skin).resize((size, size), Image.LANCZOS)
+        base = tx.image(skin)
+        if base is None:
+            sys.exit(f'TEX the skin texture {skin} cannot be read (see the "TEX unreadable" line above): '
+                     f'the make-up cannot be baked into it')
+        base = base.resize((size, size), Image.LANCZOS)
         b = np.asarray(base).astype(np.float64) / 255.0
         lin = srgb_to_lin(b[..., :3]) * T[..., 3:] + T[..., :3]      # the target is linear (a render target without sRGB)
         res = np.dstack([lin_to_srgb(lin), np.ones(lin.shape[:2])])

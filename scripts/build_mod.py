@@ -5,8 +5,8 @@ reference to Jodi's sub-scene (build_part.py).
 
 Environment: GAME_SRC (the originals playercharacter.scene / .geometry / .geometry.data), SCENE_MXML and
 DESCRIPTOR_MXML (MXML of the originals), SKEL (nms/skeleton.json), SKEL_JODI (the skeleton with Jodi's proportions
-from fit_jodi.py), JODI_SCENE (game path of Jodi's sub-scene), MBINCOMPILER. Animations, pose and entity:
-build_anims.py.
+from fit_jodi.py), JODI_SCENE (game path of Jodi's sub-scene), MBINCOMPILER. Optional: JETS ("side,back,height" in
+cm, `[tune] jets`) with FIT_JSON (fit.json of fit_jodi.py). Animations, pose and entity: build_anims.py.
 
 - Hiding: in the stream data file the first three indices of every mesh become 0 (a degenerate triangle), in the scene
   BATCHCOUNT = 3. The equipment can still be chosen in the game, nothing of it is drawn.
@@ -14,6 +14,7 @@ build_anims.py.
 - The reference `JodiPart` (a REFERENCE node below `_Player_Main`; its name has no leading "_", so no descriptor
   choice switches it off) and the scene path in the `ReferencePaths` of `_PLAYER_MAIN` in
   `playercharacter.descriptor.mbin` (without that the game does not load the sub-scene).
+- With JETS: the locators the jetpack flames start from are moved (set_jets).
 - The geometry MBIN is patched in place (MBINCompiler reorders it when converting back), scene and descriptor go
   through MXML and MBINCompiler (the scene comes back byte-identical except for the version stamp, which we restore).
 """
@@ -113,6 +114,34 @@ def write_descriptor(out, tmp):
     shutil.copy(os.path.join(tmp, 'playercharacter.descriptor.MBIN'), os.path.join(out, 'playercharacter.descriptor.mbin'))
 
 
+def set_jets(root, jets, fit):
+    """Put the places the jetpack flames start from where the look's backpack has its nozzles. jets = (side, back,
+    height) in cm in Jodi's own space (as she stands in the look: on the floor, back towards +back).
+
+    The game (cGcPlayerCharacterComponent::RefreshJetpackEffect) starts the flames at the scene's LOCATOR nodes whose
+    names begin with JETFX_L / JETFX_R / JETFX_M (thrustercustomisationdata); each backpack group has its own, at the
+    nozzles of the game's backpack. Moving the jet joints does not move the flames (seen in the game). All of them in
+    this scene are set, so the place does not depend on the backpack chosen in the game; rotation and scale stay.
+    Backpacks that are scenes of their own (REFERENCE nodes) keep theirs."""
+    s, off = fit['scale'], fit['offset']
+    bx, by, bz = (s * jets[0] / 100, s * jets[1] / 100 + off[1], s * jets[2] / 100 + off[2])      # fit, Blender axes
+    done = []
+    for node in root.iter('Property'):
+        nm = node.find("Property[@name='Name']"); ty = node.find("Property[@name='Type']")
+        if nm is None or ty is None or ty.get('value') != 'LOCATOR' \
+                or not nm.get('value').upper().startswith(('JETFX_L', 'JETFX_R', 'JETFX_M')):
+            continue
+        tr = node.find("Property[@name='Transform']")
+        x0 = float(tr.find("Property[@name='TransX']").get('value'))
+        x = 0.0 if abs(x0) < 1e-4 else (bx if x0 > 0 else -bx)            # NMS axes: (x, y up, z back), sides kept
+        for a, v in zip('XYZ', (x, bz, by)):
+            tr.find(f"Property[@name='Trans{a}']").set('value', f'{v:.6f}')
+        done.append(nm.get('value'))
+    if not done:
+        sys.exit('MOD no JETFX_L / _R / _M locator in the player scene: the game has changed, [tune] jets cannot be set')
+    return f'{len(done)} locators at height {bz:.3f} m, {by:.3f} m behind, {bx:.3f} m to each side ({" ".join(done)})'
+
+
 def main():
     skel = json.load(open(os.environ['SKEL']))
     skel_jodi = json.load(open(os.environ['SKEL_JODI']))
@@ -125,6 +154,9 @@ def main():
     print('MOD bind matrices replaced:', len(skel_jodi))
     print(f'MOD hidden: {hide_meshes(data, root)} meshes')
     print('MOD scene joints on Jodi:', g.set_scene_joints(root, skel, skel_jodi))
+    if os.environ.get('JETS'):
+        print('MOD jet flames:', set_jets(root, [float(v) for v in os.environ['JETS'].split(',')],
+                                          json.load(open(os.environ['FIT_JSON']))))
     add_reference(root)
     print('MOD reference JodiPart ->', JODI_SCENE)
 

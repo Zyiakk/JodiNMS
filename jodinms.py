@@ -100,6 +100,10 @@ class Config:
         self.looks_sav = folder('tka', 'looks_sav')
         self.build = folder('build', 'dir', 'build')
         self.hair_gain = raw.get('tune', {}).get('hair_gain')
+        self.jets = raw.get('tune', {}).get('jets')
+        if self.jets is not None and not (isinstance(self.jets, list) and len(self.jets) == 3
+                                          and all(isinstance(v, (int, float)) for v in self.jets)):
+            raise Fail('[tune] jets must be three numbers: [side, back, height] in cm')
         self.nms_dir = os.path.join(self.build, 'nms')
 
     def look_dir(self, name):
@@ -478,9 +482,12 @@ def stage_mod(cfg, name):
     run(py('build_textures.py', mesh, tka, tex, mod), log, show=('ATLAS',), env=env)
 
     say(' 3 player character: all its meshes hidden, bones on Jodi, reference to the sub-scene')
-    run(py('build_mod.py', mod), log, show=('MOD',),
-        env=dict(base, GAME_SRC=game_src, SCENE_MXML=os.path.join(mxml, 'playercharacter.scene.MXML'),
-                 DESCRIPTOR_MXML=os.path.join(mxml, 'playercharacter.descriptor.MXML'), JODI_SCENE=SUB_SCENE))
+    env = dict(base, GAME_SRC=game_src, SCENE_MXML=os.path.join(mxml, 'playercharacter.scene.MXML'),
+               DESCRIPTOR_MXML=os.path.join(mxml, 'playercharacter.descriptor.MXML'), JODI_SCENE=SUB_SCENE)
+    if cfg.jets:
+        env.update(JETS=','.join(str(float(v)) for v in cfg.jets),
+                   FIT_JSON=need(os.path.join(fit, 'fit.json'), f'run  python jodinms.py fit "{name}"  again'))
+    run(py('build_mod.py', mod), log, show=('MOD',), env=env)
 
     say(' 4 Jodi as a sub-scene of her own')
     run(py('build_part.py', tex, mod), log, show=('PART',),

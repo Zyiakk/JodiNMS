@@ -26,3 +26,8 @@ dir = "build"
 [tune]
 # Brightness of the hair in NMS (1.4 was calibrated on one look; raise for brighter hair).
 # hair_gain = 1.4
+# Where the jetpack flames start, for a look whose backpack has its nozzles elsewhere than the game's backpacks:
+# [side, back, height] in cm in Jodi's own space (she stands on the floor; side = distance of each flame from her
+# middle, back = behind her middle, height = above the floor). Without it the flames start where the backpack chosen
+# in the game has them (default backpack: about 6.6, 23, 87).
+# jets = [6.5, 26.7, 93.8]
