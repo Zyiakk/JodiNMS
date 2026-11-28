@@ -160,6 +160,10 @@ two does it is not separated)**. `JANIM` has the length of `ANIMS`, so the strin
   Additive, Glow, GlowTranslucent. Only combinations the game uses itself are built: clothes `DoubleSided` with
   the flag `_F36_DOUBLESIDED` (the flag occurs with that class only), hair `Cutout` without it. Cutout is
   one-sided, so every hair triangle is added a second time, reversed.
+- The alpha test of `Cutout` also needs two bits (4 and 16) in the y of the uniform `gDynamicFlags`: every Cutout
+  material of the game has y = 21 or 53, the opaque ones 0 or 33 (the template has 33). With the class alone the
+  game draws eyelashes and hair cards as whole faces. **(Read off the game's materials, not off the shader; seen in
+  the game with one look.)**
 - One atlas per material: each TKA material becomes a tile (at most 2048 px for skin and hair, 1024 px for
   clothes; a plain colour becomes 32 px), UVs are moved into the tile with a 4 px margin.
 - TKA's hair shader brightens the hair far beyond its texture; the diffuse colour is raised to match

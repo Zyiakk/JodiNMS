@@ -55,13 +55,18 @@ does contain assets, see [Assets](#assets) at the end.
    than a deep folder). Create a Python environment and install the packages:
 
        python -m venv build/venv
-       build/venv/Scripts/python -m pip install -r requirements.txt        (Linux: build/venv/bin/python)
+       build\venv\Scripts\python -m pip install -r requirements.txt        (Linux: build/venv/bin/python)
 
-2. Copy `config.example.toml` to `config.toml` and enter your paths.
+   From here on `python` in the commands stands for this environment's Python: `build\venv\Scripts\python` on
+   Windows (with backslashes, the Windows command prompt does not take `/` there), `build/venv/bin/python` on
+   Linux. Every command is that Python, then `jodinms.py`, then the step.
+
+2. Copy `config.example.toml` to `config.toml` (next to it) and enter your paths, Windows paths with forward
+   slashes as the file says.
 
 3. Check:
 
-       build/venv/Scripts/python jodinms.py doctor
+       python jodinms.py doctor
 
    Every line must say `ok`. A `NOTE` on the NMS build means your game is newer than the one this was played with;
    the later steps then tell you whether its files still have the layout the scripts expect.

@@ -72,7 +72,11 @@ class Config:
         if not os.path.isfile(path):
             raise Fail(f'no configuration: {path}\n  copy config.example.toml to config.toml and enter your paths')
         with open(path, 'rb') as f:
-            raw = tomllib.load(f)
+            try:
+                raw = tomllib.load(f)
+            except tomllib.TOMLDecodeError as e:
+                raise Fail(f'{path} cannot be read: {e}\n  write Windows paths with forward slashes in double '
+                           f'quotes ("C:/Games/No Man\'s Sky"); a single \\ inside double quotes is an error') from None
         self.file = os.path.abspath(path)
         base = os.path.dirname(self.file)
 

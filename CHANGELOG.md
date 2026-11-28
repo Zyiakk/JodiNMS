@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+- Eyelashes and hair are cut out by their alpha again: the hair material lacked two bits of `gDynamicFlags`
+  that the game's Cutout materials have, so the game drew the eyelashes as black patches over the eyes and the
+  hair cards as solid strips. Rebuild with `mod` and `install`; only the hair material changes. Seen in the game
+  with one look.
+- A `config.toml` that is not valid TOML (usually a Windows path with single backslashes) stops with a short
+  message instead of a traceback.
+- README: the set-up commands for the Windows command prompt with backslashes, and which Python the later
+  commands mean.
+
 ## 0.2.0
 
 - New setting `[tune] jets = [side, back, height]`: where the jetpack flames start, for a look whose backpack has

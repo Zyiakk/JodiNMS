@@ -38,6 +38,7 @@ TEMPLATE = os.environ['MATERIAL_TEMPLATE']
 CAP = {'haut': 2048, 'kleid': 1024, 'haar': 2048}
 SOLID = 32
 MARGIN = 4
+CUTOUT_BITS = 4 | 16            # gDynamicFlags.y of a Cutout material, see material()
 MAT_DIR = 'MODELS/COMMON/PLAYER/PLAYERCHARACTER/JODI'
 TEX_DIR = 'TEXTURES/JODI'
 
@@ -179,8 +180,14 @@ def material(group, cutout, doublesided):
     # DoubleSided only (22 of 22), Cutout never with _F36. Opaque + _F36 and Cutout + _F36 are combinations the game
     # does not have (probably no shader variant for them); we do not build them.
     assert not (cutout and doublesided)
-    if cutout:                  # alpha test is a MaterialClass (no flag any more)
+    if cutout:                  # alpha test: the MaterialClass and two bits of gDynamicFlags.y
         one(one(r, 'Class'), 'MaterialClass').set('value', 'Cutout')
+        # Every Cutout material of the game has y = 21 or 53 (4130 of 4130), the opaque ones 0 or 33: the bits 4
+        # and 16 come with the alpha test, 32 is on the player's materials. Without them the class alone draws the
+        # faces whole (eyelashes as black patches, hair as solid strips).
+        dyn = next(u for u in one(r, 'Uniforms_UInt') if one(u, 'Name').get('value') == 'gDynamicFlags')
+        y = one(one(dyn, 'Values'), 'Y')
+        y.set('value', str(int(y.get('value')) | CUTOUT_BITS))
     if doublesided:             # TKA's clothes are two-sided
         one(one(r, 'Class'), 'MaterialClass').set('value', 'DoubleSided')
         f = ET.SubElement(flags, 'Property', {'name': 'Flags', 'value': 'TkMaterialFlags', '_index': str(len(list(flags)))})
